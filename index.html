@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071b26">
+<meta name="description" content="Кроныч: успеть до снегопада — мобильная игра про расчистку кровли и укладку кровельного пирога.">
+<title>Кроныч — Успеть до снегопада! · 2.3</title>
+<style>
+:root{color-scheme:dark;--ink:#eef9f8;--muted:#a6c4ca;--mint:#6fe4d2;--gold:#ffda8b;--panel:#102d38;--line:#386073}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#06151e;color:var(--ink)}
+body{display:flex;justify-content:center;align-items:stretch}
+#app{height:100%;height:100dvh;width:100%;max-width:740px;display:flex;flex-direction:column;position:relative;overflow:hidden;background:linear-gradient(180deg,#061a25 0%,#153747 40%,#082430 100%);box-shadow:0 10px 60px #0008}
+header{z-index:5;flex:0 0 auto;padding:calc(env(safe-area-inset-top) + 10px) 15px 9px;background:linear-gradient(180deg,#081b25e8,#092530d9);border-bottom:1px solid #47738a85}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.brand{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:1.4px;font-weight:900;color:#d4fcf4;white-space:nowrap}.brand-mark{width:26px;height:26px;display:grid;place-items:center;border:1px solid #658b96;border-radius:8px;color:#b9efe8;font-size:18px}
+.hud-right{display:flex;align-items:center;gap:6px;white-space:nowrap}.pill{padding:7px 10px;border:1px solid #406a7a;background:#0b2836;border-radius:13px;font-size:13px;font-variant-numeric:tabular-nums}.pill b{font-size:15px}.timer-warning{color:#ffb5a3;border-color:#bc6864;background:#4f262b}
+.small-icon{height:35px;width:37px;display:grid;place-items:center;cursor:pointer;background:#183847;border:1px solid #4d7788;border-radius:11px;color:#d7f0f3;font-size:17px}
+.stage-line{margin-top:9px;display:flex;align-items:baseline;justify-content:space-between;gap:7px}.stage-line strong{font-size:12px;letter-spacing:.2px}.stage-line small{font-size:11px;color:#c5d6d9}
+.progress-track{margin-top:7px;height:6px;border-radius:10px;overflow:hidden;background:#335967}.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#61d7cd,#ffdb8d);border-radius:8px;transition:width .25s}
+#viewport{flex:1;min-height:180px;position:relative;overflow:hidden;touch-action:none}
+canvas{width:100%;height:100%;display:block;touch-action:none;user-select:none}
+#weatherTag{pointer-events:none;position:absolute;left:11px;top:10px;color:#d8f6f7;background:#082835c9;border:1px solid #6c98a06b;border-radius:12px;font-size:11px;padding:7px 10px;backdrop-filter:blur(4px)}
+#tip{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);pointer-events:none;color:#edfaf6;max-width:92%;width:max-content;padding:8px 13px;background:#082733d9;border:1px solid #5c90a48a;border-radius:13px;text-align:center;font-size:12px;line-height:1.35;box-shadow:0 8px 25px #0002}
+footer{z-index:5;flex:0 0 auto;min-height:174px;background:linear-gradient(180deg,#133744ed,#081d27);border-top:1px solid #4b7f90;padding:9px 14px calc(11px + env(safe-area-inset-bottom))}
+.task{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:34px}.task strong{font-size:13px;line-height:1.2}.task span{font-size:11px;color:#a8cfd5;text-align:right;max-width:48%}
+.controller{display:flex;gap:11px;justify-content:space-between;align-items:center;margin-top:8px}
+.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,43px);gap:4px;touch-action:none;user-select:none}
+.dpad button{color:#effffc;font-size:23px;background:linear-gradient(#2c6071,#164356);border:1px solid #6095a5;border-radius:14px;cursor:pointer;touch-action:none;font-family:inherit;box-shadow:0 4px 0 #092430}
+.dpad button:active,.dpad button.pressed{background:#368c88;transform:translateY(2px);box-shadow:0 2px 0 #092430}
+#up{grid-column:2;grid-row:1}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+.action-side{flex:1;max-width:232px;display:flex;flex-direction:column;gap:5px}
+#action{height:72px;width:100%;padding:5px 9px;background:linear-gradient(165deg,#ffe8a8,#f5bd61);color:#163039;border:1px solid #fff0bc;border-radius:19px;font-size:15px;font-weight:900;line-height:1.2;box-shadow:0 6px 0 #916031;touch-action:manipulation;cursor:pointer}
+#action:active{transform:translateY(3px);box-shadow:0 3px 0 #916031}
+#action:disabled{opacity:.55;cursor:default}
+#nearText{font-size:11px;text-align:center;color:#cce5e6;line-height:1.25;min-height:14px}
+.mini{font-size:10px;color:#87abb7;text-align:center;margin-top:5px}
+.screen{position:absolute;z-index:12;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 25%,#1252688f,#03131ee9 80%);padding:18px;overflow:auto}
+.screen[hidden]{display:none}
+.modal{width:min(100%,415px);background:linear-gradient(175deg,#143f4e,#071f2c);border:1px solid #67a6ac;box-shadow:0 28px 80px #000a;border-radius:24px;padding:21px 19px;text-align:center}
+.modal .tag{font-size:11px;letter-spacing:2px;color:#91efdd;font-weight:800}.modal h1{font-size:clamp(25px,6.6vw,34px);line-height:1.12;margin:9px 0;color:#ffe1a3}.modal h2{margin:8px 0;font-size:29px;line-height:1.16;color:#ffdd97}.modal p{font-size:14px;color:#d1e8e8;line-height:1.5;margin:12px 0}.modal .note{font-size:12px;color:#9ebfc7}.bigBtn{width:100%;border:0;border-radius:14px;background:linear-gradient(120deg,#ffdfa4,#ffbd65);box-shadow:0 5px 0 #965e32;color:#183037;font-size:17px;font-weight:900;padding:14px 10px;cursor:pointer;margin-top:8px}
+.brand-portrait{display:block;width:130px;height:130px;margin:2px auto 8px;filter:drop-shadow(0 6px 16px #0005)}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0}.stat{background:#0d303d;border:1px solid #417684;border-radius:13px;padding:11px 5px}.stat b{display:block;font-size:22px;color:#ffdc91}.stat span{font-size:10px;color:#a6cdd3}
+#victory.screen{background:radial-gradient(ellipse at 50% 35%,#236f67bb,#051923f2 80%)}
+#victory .brand-portrait{animation:hero-celebrate 1.5s ease-in-out infinite;overflow:visible}
+#victory .wave-hand{transform-box:fill-box;transform-origin:3% 11%;animation:hero-wave .65s ease-in-out infinite alternate}
+#victory .modal{position:relative;isolation:isolate;overflow:hidden}
+#victory .sparkles{pointer-events:none;position:absolute;inset:0;z-index:-1;background-image:radial-gradient(circle,#ffda8c 0 2px,transparent 3px),radial-gradient(circle,#a9f9ee 0 2px,transparent 3px);background-size:91px 114px,129px 105px;background-position:16px 21px,72px 81px;animation:twinkle-snow 3s linear infinite;opacity:.68}
+@keyframes hero-celebrate{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+@keyframes hero-wave{from{transform:rotate(-16deg)}to{transform:rotate(22deg)}}
+@keyframes twinkle-snow{to{background-position:16px 135px,72px 186px}}
+@media(prefers-reduced-motion:reduce){#victory .brand-portrait,#victory .wave-hand,#victory .sparkles{animation:none}}
+#failure.screen{background:#031923ec}
+#pause.screen{background:#041620c9}
+#toast{position:absolute;z-index:11;left:50%;top:24%;transform:translateX(-50%);background:#fff1b8;color:#193643;padding:8px 14px;border-radius:13px;border:1px solid white;box-shadow:0 8px 25px #0005;text-align:center;min-width:120px;max-width:90%;font-weight:850;font-size:13px;pointer-events:none;opacity:0;transition:opacity .25s}
+#toast.visible{opacity:1}
+@media (max-height:680px){header{padding-top:calc(env(safe-area-inset-top) + 5px);padding-bottom:5px} footer{min-height:146px;padding-top:5px}.dpad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,36px)}#action{height:65px}.controller{margin-top:2px}.mini{display:none}.stage-line{margin-top:4px}}
+@media (min-width:680px){.dpad{grid-template-columns:repeat(3,67px);grid-template-rows:repeat(2,49px)}footer{min-height:190px}#action{height:84px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="topline"><div class="brand"><div class="brand-mark">❄</div><div>КРОНА <span style="color:#7dcfc7">/</span> КРОНЫЧ</div></div><div class="hud-right"><div class="pill">★ <b id="score">0</b></div><div class="pill" id="timerWrap">⏳ <b id="timer">04:30</b></div><button class="small-icon" id="pauseBtn" aria-label="Пауза">Ⅱ</button></div></div>
+  <div class="stage-line"><strong id="stageName">НОВОГОДНЯЯ СМЕНА</strong><small id="stageCount">0 / 6</small></div>
+  <div class="progress-track"><div class="progress-bar" id="progress"></div></div>
+</header>
+<div id="viewport"><canvas id="game" aria-label="Игровое поле: плоская кровля. Управляйте Кронычем экранными стрелками."></canvas><div id="weatherTag">☁ До снегопада: 04:30</div><div id="tip">Нажми «Начать смену», чтобы сыграть</div><div id="toast" aria-live="polite"></div></div>
+<footer><div class="task"><strong id="task">Расчистить кровлю</strong><span id="materials">Следующий этап: пирог кровли</span></div><div class="controller"><div class="dpad" aria-label="Управление движением"><button id="up" data-dir="up" aria-label="Шаг назад">▲</button><button id="left" data-dir="left" aria-label="Влево">◀</button><button id="down" data-dir="down" aria-label="Вперёд">▼</button><button id="right" data-dir="right" aria-label="Вправо">▶</button></div><div class="action-side"><button id="action" disabled>Взять лопату</button><div id="nearText">Подойди к сугробу с помощью стрелок</div></div></div><div class="mini">Стрелки: движение · Справа: действие только рядом с целью</div></footer>
+<div class="screen" id="start"><div class="modal"><div class="tag">ООО «КРОНА» · НОВОГОДНИЙ КВЕСТ</div>
+  <svg class="brand-portrait" viewBox="0 0 140 140" aria-label="Кроныч в белой каске и красном шарфе" role="img"><defs><radialGradient id="snow" cx="33%" cy="22%" r="80%"><stop stop-color="#fff"/><stop offset=".8" stop-color="#dcf4f4"/><stop offset="1" stop-color="#b9d7dc"/></radialGradient></defs><ellipse cx="70" cy="123" rx="40" ry="8" fill="#153d48"/><ellipse cx="56" cy="116" rx="15" ry="9" fill="#203844"/><ellipse cx="83" cy="116" rx="15" ry="9" fill="#203844"/><circle cx="70" cy="85" r="38" fill="url(#snow)"/><circle cx="70" cy="48" r="28" fill="url(#snow)"/><path d="M38 40Q37 4 70 3Q103 4 102 40Z" fill="#ebf9fc" stroke="#b6d2d8" stroke-width="3"/><rect x="34" y="33" width="72" height="12" rx="6" fill="#e6f4f4" stroke="#b6d2d8" stroke-width="2"/><rect x="52" y="17" width="36" height="16" rx="4" fill="#21628f"/><text x="70" y="28.5" font-size="11" fill="white" font-weight="900" text-anchor="middle">КРОНА</text><circle cx="60" cy="50" r="3" fill="#264854"/><circle cx="81" cy="50" r="3" fill="#264854"/><path d="M64 63Q70 68 78 62" stroke="#314955" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M69 54L84 59L69 61Z" fill="#ea9740"/><path d="M44 70Q70 84 96 68" fill="none" stroke="#b83d4a" stroke-width="10" stroke-linecap="round"/><path d="M88 73L99 97" stroke="#b83d4a" stroke-width="10" stroke-linecap="round"/><circle cx="60" cy="94" r="3" fill="#31505e"/><circle cx="76" cy="105" r="3" fill="#31505e"/><path d="M40 77L20 85M100 77L120 85" stroke="#e9f9f8" stroke-width="11" stroke-linecap="round"/></svg>
+  <h1>Кроныч:<br>Успеть до снегопада!</h1><p>Пока небо ещё ясное, расчисти плоскую кровлю, собери правильный кровельный пирог и провари швы мембраны.</p><p class="note">Управляй Кронычем стрелками: удерживай направление, чтобы идти. Подойди к заданию и нажми большую кнопку действия. На каждую из четырёх захваток бери новую порцию материала со склада. Сварочный фен берётся один раз. У тебя 4 минуты 30 секунд!</p><button class="bigBtn" id="startBtn">Начать смену →</button><p class="note">Игра работает офлайн, без рекламы и регистрации</p></div></div>
+<div class="screen" id="victory" hidden><div class="modal"><div class="tag">СМЕНА ЗАКРЫТА · КРОНА</div><h2>С наступающим<br>Новым годом!</h2><p style="font-size:31px;color:#ffde91;font-weight:950;margin:13px 0 6px">УСПЕЛИ! 🎉</p><p>Кроныч подмигивает: «Кровля готова, снегопад пусть подождёт! С наступающим Новым годом!»</p><div class="summary"><div class="stat"><b id="winScore">0</b><span>ТВОИ ОЧКИ</span></div><div class="stat"><b id="winTime">00:00</b><span>ВРЕМЯ В ЗАПАСЕ</span></div></div><p class="note" id="recordText"></p><button class="bigBtn" id="againWin">Сыграть ещё раз</button></div></div>
+<div class="screen" id="failure" hidden><div class="modal"><div class="tag">ПОГОДА ИЗМЕНИЛАСЬ</div><h2>Пошёл снег!</h2><p>Кроныч не успел завершить кровлю до снегопада. Смена откладывается — попробуем ещё раз!</p><div class="summary"><div class="stat"><b id="failScore">0</b><span>ЗАРАБОТАНО ОЧКОВ</span></div><div class="stat"><b id="failStep">0%</b><span>ГОТОВНОСТЬ КРОВЛИ</span></div></div><button class="bigBtn" id="againFail">Попробовать снова</button></div></div>
+<div class="screen" id="pause" hidden><div class="modal"><div class="tag">КРОНЫЧ НА ПЕРЕРЫВЕ</div><h2>Кофе-пауза ☕</h2><p>Таймер остановлен. Продолжить работу можно в любой момент.</p><button class="bigBtn" id="resumeBtn">Продолжить</button><button class="bigBtn" id="restartPause" style="background:#2b5864;box-shadow:none;color:#e8fafa;margin-top:13px;font-size:14px">Начать заново</button></div></div>
+</div>
+<script>
+'use strict';
+(() => {
+const $=id=>document.getElementById(id);
+const finalePortrait=document.querySelector('#start .brand-portrait').cloneNode(true);
+finalePortrait.style.width='104px'; finalePortrait.style.height='104px';
+finalePortrait.querySelector('#snow').id='snow-victory';
+finalePortrait.querySelectorAll('[fill="url(#snow)"]').forEach(el => el.setAttribute('fill','url(#snow-victory)'));
+// На финише правая снеголапка машет: не вращаем голову или всю каску отдельно.
+const bothHands=finalePortrait.querySelector('path[d="M40 77L20 85M100 77L120 85"]');
+if(bothHands){bothHands.setAttribute('d','M40 77L20 85');const hand=bothHands.cloneNode(true);hand.setAttribute('d','M100 77L121 61');hand.classList.add('wave-hand');bothHands.after(hand)}
+$('victory').querySelector('.tag').after(finalePortrait);
+const sparkleOverlay=document.createElement('div');sparkleOverlay.className='sparkles';sparkleOverlay.setAttribute('aria-hidden','true');$('victory').querySelector('.modal').prepend(sparkleOverlay);
+const C=$('game'), ctx=C.getContext('2d',{alpha:false}), viewport=$('viewport');
+const roofSize=6, TOTAL=270; // 2.3: animated character, original gameplay retained
+const snows=[{x:1.0,y:1.05},{x:2.6,y:1.15},{x:4.7,y:1.0},{x:1.0,y:3.75},{x:3.05,y:3.15},{x:4.9,y:4.65}];
+const tiles=[{x:1.5,y:1.5},{x:4.5,y:1.5},{x:1.5,y:4.5},{x:4.5,y:4.5}];
+const seams=[{x:3.0,y:1.75},{x:3,y:3.25},{x:3,y:4.85}];
+const station={x:.65,y:5.35};
+const layers=[{name:'Пароизоляция',short:'ПАР',color:'#70aa9c'},{name:'Утеплитель PIR',short:'PIR',color:'#e4c67f'},{name:'Уклонообразующий слой',short:'УКЛ',color:'#cebc94'},{name:'Разделительный стеклохолст',short:'СТ',color:'#dee4d6'},{name:'ПВХ-мембрана',short:'ПВХ',color:'#438ea9'}];
+const rand=(a,b)=>a+Math.random()*(b-a);
+let state, W=0,H=0,dpr=1,sx=0,sy=0,cx=0,oy=0,lastTime=0,weatherSnow=[];
+let moveKeys=new Set(),toastUntil=0,toastTimer;
+const cloud=[{x:-.24,y:.13,size:1.1},{x:.55,y:.2,size:1.2},{x:1.2,y:.08,size:.75}];
+function freshState(){return {running:false,paused:false,stage:0,remain:TOTAL,score:0,player:{x:.65,y:5.45},goal:null,cleared:[0,0,0,0,0,0],layerIndex:0,placed:[-1,-1,-1,-1],hasSupply:false,welded:[0,0,0],particles:[],confetti:[],winter:0,record:readRecord(),clock:0,prevStage:'',moving:false,walkPhase:0,facing:1,pose:null};}
+function readRecord(){try{return +(localStorage.getItem('kronych_record_v2_2')||0)}catch(e){return 0}}
+function saveRecord(v){try{localStorage.setItem('kronych_record_v2_2',String(v))}catch(e){}}
+state=freshState();
+function resize(){const r=viewport.getBoundingClientRect();W=Math.max(200,r.width);H=Math.max(170,r.height);dpr=Math.min(devicePixelRatio||1,2);C.width=Math.round(W*dpr);C.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);sx=Math.min((W-24)/12,42);sy=Math.max(sx*.63,16);cx=W*.5;oy=Math.max(64,(H-12*sy)*.42+4);weatherSnow=Array.from({length:Math.min(65,Math.floor(W*H/4000))},()=>({x:rand(0,W),y:rand(0,H),r:rand(.8,2.1),speed:rand(18,50),shift:rand(-20,17)}));}
+new ResizeObserver(resize).observe(viewport);resize();
+const fmt=v=>`${String(Math.floor(v/60)).padStart(2,'0')}:${String(Math.max(0,Math.floor(v%60))).padStart(2,'0')}`;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function project(x,y,z=0){return {x:cx+(x-y)*sx,y:oy+(x+y)*sy-z};}
+function unproject(x,y){const a=(x-cx)/sx, b=(y-oy)/sy;return {x:(a+b)*.5,y:(b-a)*.5};}
+function polygon(points,fill,stroke,width=1){ctx.beginPath();points.forEach((p,i)=>{if(i)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y)});ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()}}
+function line(points,color,width=1){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()}
+function rectIso(x1,y1,x2,y2,fill,stroke,width){polygon([project(x1,y1),project(x2,y1),project(x2,y2),project(x1,y2)],fill,stroke,width)}
+function ellipse(x,y,rx,ry,c){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()}
+function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
+function label(str,x,y,size,color='#e8f8f6',weight=750){ctx.font=`${weight} ${size}px system-ui,-apple-system,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(str,x,y)}
+function sparkle(x,y,r,alpha=1){ctx.save();ctx.globalAlpha=alpha;line([{x:x-r,y},{x:x+r,y}], '#fff6ce',1.8);line([{x,y:y-r},{x,y:y+r}], '#fff6ce',1.8);ctx.restore()}
+function background(t){let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#0e3044');grad.addColorStop(.58,'#195166');grad.addColorStop(1,'#0a2837');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+  const dusk=1-state.remain/TOTAL;ctx.fillStyle=`rgba(5,12,24,${.11+dusk*.38})`;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<30;i++){const x=((i*233.7)%W),y=((i*72.4)%Math.max(140,H*.65));ellipse(x,y, i%8===0?1.8:.75, i%8===0?1.8:.75, '#bdebf4a1')}
+  // город вдали, слегка заснеженные крыши
+  const ground=oy+11*sy-30;
+  for(let i=0;i<16;i++){const xx=i*W/15-13, hh=18+((i*57)%44);ctx.fillStyle=i%2?'#153d51':'#17465a';ctx.fillRect(xx,ground-hh, W/12,hh+150);ctx.fillStyle='#c2dfdf';ctx.fillRect(xx,ground-hh,W/12,2)}
+  cloud.forEach((cl,i)=>{const a=((cl.x+t*(.0011+i*.00017))%1.65+1.65)%1.65-.22;const xx=a*W,yy=cl.y*H;ctx.globalAlpha=.22+dusk*.45;for(const [dx,dy,r] of [[-25,5,21],[0,0,31],[26,7,23],[9,-10,22]]){ellipse(xx+dx*cl.size,yy+dy*cl.size,r*cl.size,r*.48*cl.size, '#bddee2')}ctx.globalAlpha=1});
+}
+function drawRoof(){
+  const A=project(0,0),B=project(roofSize,0),D=project(roofSize,roofSize),L=project(0,roofSize);
+  // Постоянный слой основания: этапы после расчистки показывают сплошную кровлю.
+  const prevLayer = state.stage===1 ? state.layerIndex-1 : state.stage>=2 ? layers.length-1 : -1;
+  const baseColor = prevLayer>=0 ? layers[prevLayer].color : '#6c8993';
+  polygon([A,B,D,L], baseColor, '#c1e6e9',2);
+  polygon([L,D,{x:D.x,y:D.y+17},{x:L.x,y:L.y+17}], '#294c58','#274f5d');
+  polygon([B,D,{x:D.x,y:D.y+17},{x:B.x,y:B.y+17}], '#3e5e66','#244f58');
+  if(state.stage===0){
+    // Сетка видна только на неготовом основании, а не поверх готового пирога.
+    for(let u=0;u<=6;u++){
+      line([project(u,0),project(u,6)],'#ffffff20',.8);
+      line([project(0,u),project(6,u)],'#ffffff20',.8);
+    }
+  }
+  // Пока идёт новый слой, заполненные участки образуют единую поверхность:
+  // без обводки каждой захватки. Соседние поля соприкасаются без зазоров.
+  if(state.stage===1){
+    tiles.forEach((p,i)=>{
+      if(state.placed[i]>=state.layerIndex){
+        const x1=p.x-1.5,y1=p.y-1.5,x2=p.x+1.5,y2=p.y+1.5;
+        polygon([project(x1,y1),project(x2,y1),project(x2,y2),project(x1,y2)],layers[state.layerIndex].color,null);
+      }
+      if(state.placed[i]<state.layerIndex){
+        const pt=project(p.x,p.y);
+        ellipse(pt.x,pt.y,sx*.23,sy*.4,'#ffec9360');
+        sparkle(pt.x,pt.y-5,3.5,.9);
+      }
+    });
+  }
+  // Не разметка захваток, а одна рабочая линия сварного шва после укладки ПВХ.
+  if(state.stage===2){
+    const completed=state.welded.every(v=>v>=2);
+    line([project(3,0),project(3,6)],completed?'#4c97b1':'#d7e9e9',completed?1:1.7);
+  }
+  // Кромка кровли остаётся видимой, внутренняя разметка исчезает.
+  line([project(0,6),project(0,0),project(6,0)],'#dcebee',4);
+  line([project(0,6),project(0,0),project(6,0)],'#4d737b',1.2);
+  if(state.stage===0){
+    snows.forEach((p,i)=>{
+      if(state.cleared[i]===2)return;
+      const q=project(p.x,p.y);
+      ellipse(q.x,q.y+2,sx*.57,sy*.9,'#354f5a70');
+      const a=state.cleared[i]===1?.7:1;
+      ellipse(q.x-4,q.y-7,sx*.58*a,sy*.95*a,'#b8dfe4');
+      ellipse(q.x+5,q.y-10,sx*.55*a,sy*1.05*a,'#f9ffff');
+      ellipse(q.x-4,q.y-16,sx*.34*a,sy*.55*a,'#ecffff');
+      sparkle(q.x+8,q.y-15,4,.9);
+    });
+  }
+  let drain=project(5.48,5.43);
+  ellipse(drain.x,drain.y,10,5,'#162f3a');
+  ellipse(drain.x,drain.y,6,3,'#7fcbd0');
+  const st=project(station.x,station.y);
+  ellipse(st.x,st.y+4,17,7,'#102d3885');
+  roundRect(st.x-15,st.y-21,30,18,4,'#c3905d','#ffe0aa');
+  line([{x:st.x-11,y:st.y-14},{x:st.x+11,y:st.y-14}],'#ffe5b8',1);
+  label(state.stage===0?'ЛОП':state.stage===2?'ФЕН':layers[state.layerIndex]?.short||'СКЛ',st.x,st.y-11,9,'#20343b',900);
+  if(state.hasSupply){sparkle(st.x,st.y-26,3,.6)}
+  if(state.stage===2){seams.forEach((p,i)=>{
+    if(state.welded[i]>=2)return;
+    const q=project(p.x,p.y,2);
+    ellipse(q.x,q.y,13,6,'#ffd57c96');label('↝',q.x,q.y-9,15,'#ffebc1')
+  })}
+  const target=nextTarget();
+  if(target){const p=project(target.x,target.y);const wave=1+Math.sin(state.clock*5)*.11;ctx.beginPath();ctx.ellipse(p.x,p.y,13*wave,7*wave,0,0,Math.PI*2);ctx.strokeStyle='#ffdc87';ctx.lineWidth=2;ctx.stroke();sparkle(p.x,p.y-22,4,.65)}
+  line([project(0,6),project(6,6),project(6,0)],'#d6f1f0a8',2.2);
+}
+// Все движения рисуются непосредственно на Canvas: никаких внешних спрайтов или сетевых файлов.
+function startPose(type,world=null,duration=.65){state.pose={type,world,started:state.clock,duration};}
+function poseInfo(){if(!state.pose)return null;const p=state.pose;const elapsed=state.clock-p.started;if(elapsed>=p.duration){state.pose=null;return null;}const u=clamp(elapsed/p.duration,0,1);return {...p,u,power:Math.sin(u*Math.PI)};}
+function drawTool(x,y,angle,kind){
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+  if(kind==='shovel'){
+    line([{x:0,y:0},{x:2,y:49}],'#b48c58',3.8);
+    roundRect(-5,-7,10,5,2,'#946e4e','#caa477');
+    polygon([{x:-9,y:45},{x:14,y:45},{x:11,y:59},{x:-11,y:59}],'#bcd5da','#f3ffff',1.4);
+    line([{x:-5,y:49},{x:7,y:49}],'#ecffff',1.5);
+  }else if(kind==='weld'){
+    roundRect(-6,0,12,24,4,'#394b55','#9aadb0');
+    roundRect(-4,13,8,13,2,'#daa65b','#fde8ae');
+    line([{x:0,y:20},{x:8,y:33}],'#a2c6cf',4);
+    ellipse(8,34,3.5,2,'#ffce7e');
+  }
+  ctx.restore();
+}
+function drawSnowman(x,y,t,scale=1){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ const motion=state.moving&&state.running&&!state.paused;
+ const pose=poseInfo();const type=pose?.type;
+ const step=motion?Math.sin(state.walkPhase):0;
+ const bounce=motion?Math.abs(step)*3.6:Math.sin(t*2)*.65;
+ const lean=motion?Math.sin(state.walkPhase)*.035:Math.sin(t*1.8)*.013;
+ // Shadow follows the feet, shrinking when he lifts up during steps.
+ ellipse(0,3,20-bounce*.65,7-bounce*.18,'#082e357b');
+ // Legs and boots alternate; no sliding or permanently bouncing in place.
+ const liftL=motion?Math.max(0,step)*6:0, liftR=motion?Math.max(0,-step)*6:0;
+ const stride=motion?step*4.4:0;
+ roundRect(-17-stride,-8-liftL,16,12,5,'#273943','#142b36');
+ roundRect(2+stride,-8-liftR,16,12,5,'#273943','#142b36');
+ ctx.save();ctx.translate(0,-bounce);ctx.rotate(lean);
+ // Snowy arms: swing while walking, reach down when shovelling, lift when celebrating.
+ let waveL=motion?step*8:0,waveR=motion?-step*8:0;
+ if(type==='shovel')waveR=17*pose.power;
+ if(type==='pickup'){waveL=waveR=-11*pose.power;}
+ if(type==='lay'){waveL=waveR=14*pose.power;}
+ if(type==='weld')waveR=8*pose.power;
+ const leftHand={x:-35+waveL*.27,y:-28+waveL*.55};
+ const rightHand={x:34+waveR*.26,y:-28+waveR*.5};
+ line([{x:-19,y:-40},{x:-29+waveL*.2,y:-35+waveL*.25},leftHand],'#d9eff2',8.3);
+ line([{x:19,y:-40},{x:29+waveR*.2,y:-35+waveR*.25},rightHand],'#e9fbfa',8.3);
+ ellipse(leftHand.x,leftHand.y,6.5,6,'#e4f7f6');ellipse(rightHand.x,rightHand.y,6.5,6,'#eaf9f9');
+ const body=ctx.createRadialGradient(-12,-54,2,0,-36,40);
+ body.addColorStop(0,'#fff');body.addColorStop(.65,'#e5f6f5');body.addColorStop(1,'#aad2d6');
+ ellipse(0,-31,27,29,body);ellipse(0,-68,22,23,body);
+ // Scarf flutters in step with motion instead of being a static red strip.
+ line([{x:-17,y:-53},{x:-6,y:-49},{x:11,y:-50},{x:19,y:-57}],'#b93947',9);
+ ctx.save();ctx.translate(17,-53);ctx.rotate((motion?step*.16:Math.sin(t*2.6)*.06)+(type==='shovel'?.2*pose.power:0));roundRect(-4,0,9,23,3,'#ad3f49','#df7b80');ctx.restore();
+ // Face with natural blink and an occasional smile.
+ const blink= ((t*0.31)%5.2)>5.08;
+ ellipse(-8,-72,2.3,blink?.65:3.4,'#2d5360');ellipse(8,-72,2.3,blink?.65:3.4,'#2d5360');
+ if(!blink){ellipse(-8.6,-73.5,.6,.8,'#fff');ellipse(7.5,-73.5,.6,.8,'#fff')}
+ polygon([{x:-1,y:-69},{x:12,y:-65},{x:-1,y:-63}],'#e69a4c','#ca783c',.8);
+ ctx.beginPath();ctx.arc(0,-64,7,.2,Math.PI-.2);ctx.strokeStyle='#4b6770';ctx.lineWidth=1.5;ctx.stroke();
+ // White helmet with the Króna name stays firmly attached to the head.
+ ctx.beginPath();ctx.moveTo(-20,-78);ctx.quadraticCurveTo(-19,-109,0,-112);ctx.quadraticCurveTo(20,-110,21,-78);ctx.closePath();ctx.fillStyle='#e7f5f7';ctx.fill();ctx.strokeStyle='#9dc4d0';ctx.lineWidth=1.5;ctx.stroke();
+ roundRect(-24,-82,48,8,4,'#fbffff','#a6c9d0');roundRect(-13,-100,26,13,3,'#28658d');label('КРОНА',0,-93,7.8,'#fff',900);
+ if(state.stage===0||(type==='shovel')){
+   // Shovel head sweeps forward only when the action button is pressed.
+   const swing=type==='shovel'?(-.8+pose.u*1.35):motion?step*.1:-.06;
+   drawTool(rightHand.x+3,rightHand.y-6,swing,'shovel');
+ }
+ if((state.stage===1&&state.hasSupply)||type==='pickup'){
+   // One visible package; pickup animation reaches for it.
+   const reach=type==='pickup'?pose.power*9:0;
+   roundRect(13,-37+reach,26,19,3,'#c08c56','#ffe2b7');
+   line([{x:15,y:-29+reach},{x:36,y:-29+reach}],'#f4d39c',1);
+   line([{x:25,y:-36+reach},{x:25,y:-19+reach}],'#775531',1.5);
+ }
+ if(state.stage===2&&state.hasSupply||type==='weld'){
+   const angle=type==='weld'?-.3+Math.sin(pose.u*Math.PI*5)*.2:-.2;
+   drawTool(rightHand.x-1,rightHand.y-5,angle,'weld');
+   if(type==='weld'&&pose.power>.15){
+     for(let i=0;i<5;i++){
+       const rx=rightHand.x+7+Math.cos(i*2.4+t*21)*pose.power*10;
+       const ry=rightHand.y+23+Math.sin(i*1.8+t*17)*pose.power*7;
+       ellipse(rx,ry,1.4,1.4,i%2?'#ffe8a8':'#ff9b50');
+     }
+   }
+ }
+ if(type==='lay'){
+   // Temporary sheet extends from his hands; roof itself was updated by game logic.
+   const width=12+pose.u*24;
+   ctx.globalAlpha=.85-pose.u*.6;
+   roundRect(-width*.5,-18+pose.u*23,width,11+pose.u*8,3,layers[Math.max(0,state.layerIndex-(state.stage===2?1:0))]?.color||'#78bed3','#e5f5e2');
+   ctx.globalAlpha=1;
+ }
+ ctx.restore();ctx.restore();
+}
+function particles(){for(const p of state.particles){ctx.globalAlpha=clamp(p.life/.75,0,1);ellipse(p.x,p.y,p.r,p.r,p.color)}ctx.globalAlpha=1}
+function snowfall(dt){const severity=state.stage===-1?1:clamp((92-state.remain)/82,0,1);if(severity<=0)return;ctx.save();ctx.globalAlpha=.2+severity*.7;ctx.fillStyle='#e5fbff';const count=Math.floor(weatherSnow.length*(severity*.85+.12));for(let i=0;i<count;i++){const s=weatherSnow[i];s.y+=s.speed*dt*(1+severity);s.x+=s.shift*dt;if(s.y>H)s.y=0;if(s.x<0)s.x=W;if(s.x>W)s.x=0;ellipse(s.x,s.y,s.r*severity+1,s.r*severity+1,'#f2ffff')}ctx.restore()}
+function confetti(){state.confetti.forEach(p=>{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.color;ctx.fillRect(-3,-5,6,10);ctx.restore()})}
+function render(dt){background(state.clock*1000);drawRoof();const pos=project(state.player.x,state.player.y);drawSnowman(pos.x,pos.y-1,state.clock,Math.max(.7,Math.min(1.05,W/360)));particles();snowfall(dt);if(state.stage===3)confetti()}
+function flash(s){$('toast').textContent=s;$('toast').classList.add('visible');toastUntil=performance.now()+1200}
+function recalcUI(){const active=state.stage>=0&&state.stage<3;
+ $('timer').textContent=fmt(state.remain);$('weatherTag').textContent=state.remain>90?`☁ До снегопада: ${fmt(state.remain)}`:state.remain>0?`❄ Снег уже близко: ${fmt(state.remain)}`:'❄ СНЕГОПАД!';$('timerWrap').classList.toggle('timer-warning',state.remain<=55);
+ $('score').textContent=state.score;
+ let title,subtitle,task,desc,progress=0,goal=nextTarget();
+ if(state.stage===0){const done=state.cleared.filter(v=>v>=2).length;title='1 / 3  ·  РАСЧИСТКА СНЕГА';subtitle=`${done} / ${snows.length} участков`;task='Лопатой очистить кровлю';desc='Расчисти все сугробы';progress=done/snows.length*.29}
+ else if(state.stage===1){const done=state.placed.filter(v=>v>=state.layerIndex).length;const idx=state.layerIndex;title='2 / 3  ·  КРОВЕЛЬНЫЙ ПИРОГ';subtitle=`${idx+1} / ${layers.length} слой · ${done} / 4`;task=layers[idx].name;desc=state.hasSupply?'В руках 1 порция — хватит на 1 захватку':'Вернись к складу: новая порция на каждую захватку';progress=.29+(idx*4+done)/(layers.length*4)*.60}
+ else if(state.stage===2){const done=state.welded.filter(v=>v>=2).length;title='3 / 3  ·  СВАРКА ШВОВ';subtitle=`${done} / 3 шва`;task='Провари швы ПВХ-мембраны';desc=state.hasSupply?'Пройди с феном по швам':'Возьми сварочный фен на складе';progress=.89+done/3*.11}
+ else{title='СМЕНА ЗАКРЫТА';subtitle='Кроныч доволен';task='С Новым годом!';desc='Успели!';progress=1}
+ $('stageName').textContent=title;$('stageCount').textContent=subtitle;$('task').textContent=task;$('materials').textContent=desc;$('progress').style.width=`${Math.round(progress*100)}%`;
+ $('action').disabled=!state.running||!active||state.paused;
+ $('tip').textContent=state.stage===0?'❄ Расчисти 6 сугробов лопатой':state.stage===1?'Слои: пароизоляция → PIR → уклоны → стеклохолст → ПВХ':state.stage===2?'⚡ Провари три шва мембраны':state.stage===3?'С наступающим Новым годом! Успели!':'Пошёл снег!';
+ $('tip').style.display=active?'block':'none';
+ if(!active)return;
+ const dist=goal?Math.hypot(goal.x-state.player.x,goal.y-state.player.y):100;
+ const near=dist<.95;
+ let actionLabel;
+ if(state.stage===0)actionLabel='❄ Убрать снег';
+ else if(!state.hasSupply)actionLabel=state.stage===2?'⚡ Взять фен':`📦 Взять ×1: ${layers[state.layerIndex].short}`;
+ else if(state.stage===1)actionLabel=`▰ Уложить: ${layers[state.layerIndex].short}`;
+ else actionLabel='⚡ Проварить шов';
+ // Большая кнопка работает только после самостоятельного подхода.
+ $('action').textContent=actionLabel;
+ $('action').disabled=!near||!state.running||state.paused;
+ $('nearText').textContent=near?'Ты на месте — нажми действие':state.stage===0?'Подойди к сугробу стрелками':!state.hasSupply?'Подойди к складу стрелками':state.stage===1?'Неси одну порцию на свободную захватку':'Подойди к отметке шва';
+}
+function candidateList(){if(state.stage===0){return snows.map((p,i)=>({...p,i})).filter(v=>state.cleared[v.i]<2)}if(state.stage===1){if(!state.hasSupply)return [{...station,i:-1}];return tiles.map((p,i)=>({...p,i})).filter(v=>state.placed[v.i]<state.layerIndex)}if(state.stage===2){if(!state.hasSupply)return [{...station,i:-1}];return seams.map((p,i)=>({...p,i})).filter(v=>state.welded[v.i]<2)}return []}
+function nextTarget(){const arr=candidateList();if(!arr.length)return null;arr.sort((a,b)=>Math.hypot(a.x-state.player.x,a.y-state.player.y)-Math.hypot(b.x-state.player.x,b.y-state.player.y));return arr[0]}
+function emitter(world,color,count=14){const center=project(world.x,world.y);for(let i=0;i<count;i++)state.particles.push({x:center.x+rand(-9,9),y:center.y+rand(-8,8),vx:rand(-60,60),vy:rand(-105,-25),gravity:rand(65,140),life:rand(.5,.75),r:rand(2,5),color})}
+function action(){if(!state.running||state.paused||state.stage>2)return;if(state.pose&&state.clock-state.pose.started<.38)return;const dest=nextTarget();if(!dest)return;const dist=Math.hypot(dest.x-state.player.x,dest.y-state.player.y);if(dist>=.95){flash('Сначала подойди к заданию стрелками');return}
+ if(state.stage===0){startPose('shovel',dest,.66);state.cleared[dest.i]++;emitter(dest,'#e6ffff',14);state.score+=20;flash(state.cleared[dest.i]===2?'Сугроб убран! +20':'Ещё один взмах лопатой!');if(state.cleared.every(a=>a>=2)){state.stage=1;state.hasSupply=false;state.player={x:1.15,y:4.95};state.goal=null;flash('Снег убран! Собираем пирог кровли.')} }
+ else if(!state.hasSupply){startPose('pickup',dest,.62);state.hasSupply=true;state.score+=25;emitter(dest,'#ffe9af',12);flash(state.stage===1?`Взята 1 порция: ${layers[state.layerIndex].name.toLowerCase()}`:'Сварочный фен готов — хватит на все швы!')}
+ else if(state.stage===1){
+  startPose('lay',dest,.74);
+  state.placed[dest.i]=state.layerIndex;
+  state.hasSupply=false; // Одна порция материала строго на одну захватку.
+  state.score+=50;emitter(dest,layers[state.layerIndex].color,12);
+  if(state.placed.every(v=>v>=state.layerIndex)){
+    state.layerIndex++;state.goal=null;
+    if(state.layerIndex>=layers.length){state.stage=2;flash('Пирог готов! Возьми фен и провари швы.')}
+    else flash(`Слой готов! На склад за ${layers[state.layerIndex].name.toLowerCase()}.`);
+  } else {
+    const placedCount=state.placed.filter(v=>v>=state.layerIndex).length;
+    flash(`Захватка ${placedCount}/4 готова. Вернись за новой порцией!`);
+  }
+}
+ else if(state.stage===2){startPose('weld',dest,.75);state.welded[dest.i]++;state.score+=30;emitter(dest,'#ffd16a',17);flash(state.welded[dest.i]===2?'Шов проварен!':'Ведём фен по шву...');if(state.welded.every(v=>v>=2))win()}
+ state.goal=null;recalcUI();
+}
+function win(){state.stage=3;state.running=false;state.score+=Math.floor(state.remain)*3;state.confetti=Array.from({length:90},()=>({x:rand(0,W),y:rand(-H,0),vx:rand(-50,50),vy:rand(35,90),a:rand(0,Math.PI*2),va:rand(-3,3),color:['#ffda78','#65daca','#f2fbff','#f9a1ae'][Math.floor(Math.random()*4)]}));$('winScore').textContent=state.score;$('winTime').textContent=fmt(state.remain);const record=Math.max(state.score,state.record);if(record>state.record)saveRecord(record);$('recordText').textContent=state.score>state.record?'Новый рекорд! ★':`Лучший результат: ${record} ★`;$('victory').hidden=false;recalcUI()}
+function fail(){state.running=false;state.stage=-1;state.winter=1;state.goal=null;$('failScore').textContent=state.score;const n=state.cleared.filter(x=>x>=2).length*2+Math.max(0,state.layerIndex)*4+state.welded.filter(x=>x>=2).length;$('failStep').textContent=`${Math.min(99,Math.round(n/35*100))}%`;$('failure').hidden=false;recalcUI()}
+function start(){state=freshState();state.running=true;moveKeys.clear();['start','pause','victory','failure'].forEach(x=>$(x).hidden=true);flash('Погода пока держится. За работу!');recalcUI();}
+function togglePause(){if(!state.running)return;state.paused=!state.paused;$('pause').hidden=!state.paused;moveKeys.clear();state.moving=false;recalcUI()}
+function update(dt){if(!state.running||state.paused)return;state.remain=Math.max(0,state.remain-dt);state.clock+=dt;if(state.remain<=0){fail();return}
+ let dx=0,dy=0;
+ if(moveKeys.has('up')){dx-=1;dy-=1}if(moveKeys.has('down')){dx+=1;dy+=1}if(moveKeys.has('left')){dx-=1;dy+=1}if(moveKeys.has('right')){dx+=1;dy-=1}
+ state.moving=false;
+ if(dx||dy){state.goal=null;const norm=Math.hypot(dx,dy);const px=state.player.x,py=state.player.y;state.player.x=clamp(px+dx/norm*dt*2.9,.18,5.82);state.player.y=clamp(py+dy/norm*dt*2.9,.18,5.82);state.moving=Math.hypot(state.player.x-px,state.player.y-py)>0.00001;if(state.moving){state.walkPhase+=dt*13;state.facing=dx>=0?1:-1;}}
+ if(state.pose&&state.clock-state.pose.started>=state.pose.duration)state.pose=null;
+ 
+ for(const p of state.particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.gravity*dt}state.particles=state.particles.filter(p=>p.life>0);recalcUI();}
+function loop(ts){const dt=Math.min(.05,Math.max(0,(ts-lastTime)/1000||0));lastTime=ts;update(dt);if(state.stage===3){for(const p of state.confetti){p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.va*dt;if(p.y>H+10){p.y=-10;p.x=rand(0,W)}}state.clock+=dt}render(dt);if(toastUntil&&ts>toastUntil){$('toast').classList.remove('visible');toastUntil=0}requestAnimationFrame(loop)}
+$('startBtn').addEventListener('click',start);$('againWin').addEventListener('click',start);$('againFail').addEventListener('click',start);$('pauseBtn').addEventListener('click',togglePause);$('resumeBtn').addEventListener('click',togglePause);$('restartPause').addEventListener('click',start);$('action').addEventListener('click',action);
+const buttonMap={up:'up',down:'down',left:'left',right:'right'};
+for(const [id,d] of Object.entries(buttonMap)){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);moveKeys.add(d);el.classList.add('pressed')});for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,()=>{moveKeys.delete(d);el.classList.remove('pressed')})}
+window.addEventListener('keydown',e=>{const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right'};if(map[e.code]){moveKeys.add(map[e.code]);e.preventDefault()}if(e.code==='Space'){action();e.preventDefault()}if(e.code==='Escape'&&state.running){togglePause()}});
+window.addEventListener('keyup',e=>{const map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right'};if(map[e.code])moveKeys.delete(map[e.code])});
+C.addEventListener('pointerdown',e=>{if(state.running&&!state.paused)flash('Кроныч идёт только по стрелкам!')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.running&&!state.paused)togglePause()});
+recalcUI();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
